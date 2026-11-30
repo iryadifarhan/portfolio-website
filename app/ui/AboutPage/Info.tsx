@@ -8,7 +8,7 @@ export default function Info({blurb, hobbies, motivation}: {blurb: string; hobbi
         Info
     </div>
 
-    <div className="mt-2 text-foreground/80 leading-relaxed space-y-2">
+    <div className="my-2 text-foreground/80 leading-relaxed space-y-2">
       <p>{blurb}</p>
       <p>{hobbies}</p>
     </div>

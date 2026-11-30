@@ -16,13 +16,18 @@ export default function ScrollToTop() {
   }, []);
 
   const scrollTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({
+      top: 0,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    });
   };
 
   return (
     <button
       type="button"
       aria-label="Scroll to top"
+      tabIndex={show ? 0 : -1}
+      aria-hidden={!show}
       onClick={scrollTop}
       className={[
         // mobile only
@@ -34,7 +39,7 @@ export default function ScrollToTop() {
         "shadow-lg ring-1 ring-black/10 dark:ring-white/10",
         "text-foreground",
         // animation
-        "transition-all duration-300",
+        "transition-all duration-300 motion-reduce:transition-none",
         show
           ? "opacity-100 translate-y-0 rotate-0 pointer-events-auto"
           : "opacity-0 translate-y-3 -rotate-60 pointer-events-none",

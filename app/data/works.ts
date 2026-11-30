@@ -10,6 +10,7 @@ export type Work = {
   scope: string;
   cover: string;
   year: number;
+  summary?: string;
   tags: string[];
   description: string;
   role: string[];
@@ -24,31 +25,34 @@ export type Work = {
   longProject?: boolean;
 };
 
+export const SELECTED_WORK_SLUGS = ["asset-management-website", "gleam-wheels-web-app"];
+
 export const WORKS: Work[] = [
   {
     slug: "asset-management-website",
-    title: "Asset Management Website",
+    title: "IDEMIA Asset Management",
     cover: "/works/asset-management-website.webp",
     company: "IDEMIA",
     scope: "Web App",
     year: 2025,
+    summary: "Upgraded a customized Snipe-IT application and automated staging and production deployments.",
     longProject: true,
     period: "Feb 2025 - Feb 2026",
     tags: ["Snipe-IT", "Laravel", "Livewire", "PHP", "HTML", "JavaScript", "JQuery", "Bootstrap", "Postman", "MySQL", "Bash", "Linux", "MinIO", "NGINX", "Docker", "Docker Compose", "Harbor", "Jenkins", "GitLab", "MkDocs", "Outline", "Marp", "Jira"],
-    role: ["Software Engineer", "Fullstack Developer", "Devops Automation Engineer"],
-    description: "This project is the core assignment of my year-long internship at IDEMIA, where I continued and enhanced the development of an internal Asset Management web application. The system is used company-wide to track inventory, monitor item availability, manage stock movements, maintain audit trails, and support operational workflows. Built on top of the open-source Snipe-IT platform, the project required extensive customization to meet specific requirements from stakeholders and product owners, delivering features and workflows uniquely tailored to IDEMIA’s operational needs.",
+    role: ["Software Engineer Intern"],
+    description: "During my year at IDEMIA, I worked on an internal asset management application built on Snipe-IT. The application tracks inventory, stock movements, and audit history. My work focused on upgrading the customized application, adding regression coverage, and automating releases to staging and production.",
     contributions: [ 
       { 
-        title: "Software Engineering",
-        description: "As part of an Agile Scrum team, I contributed to the full development lifecycle of the project—from refining requirements to deploying releases using. Here, I applied <strong>Scrum & Kanban</strong> method using <strong>Jira</strong> to handle project management. I handled branch management of code repository using <strong>GitLab</strong> and <strong>GitFlow</strong>, documented technical guidelines using <strong>MkDocs</strong> and <strong>Outline</strong>, and created presentation-ready documentation with <strong>Marp</strong> and <strong>PowerPoint</strong>. I also participated as a <strong>speaker</strong> in a dedicated event for Asset Management showcase, where I convey product upgrades and innovations toward IDEMIA Jakarta for feedback and improvement."
+        title: "Application upgrade and regression testing",
+        description: "I upgraded the customized <strong>Snipe-IT</strong> application from <strong>v6.0.7</strong> to <strong>v8.1.2</strong> and resolved compatibility issues in the internal features. I integrated <strong>LDAP</strong> for authentication and <strong>MinIO</strong> for object storage, and added <strong>PHPUnit</strong> regression tests."
       },
       { 
-        title: "Fullstack Developing",
-        description: "I continued the improvement of IDEMIA’s customized <strong>Snipe-IT</strong> system by manually upgrading the core platform from <strong>v6.0.7</strong> to <strong>v8.1.2</strong>, resolving compatibility gaps along the way. My responsibilities included fixing bugs, implementing and refining new features, ensuring forward-compatible code, and integrating external services such as <strong>LDAP</strong> for authentication and <strong>MinIO</strong> for object storage. To maintain code quality and ensure its free of bugs, I also implemented <strong>PHPUnit</strong> test suites for reliable regression testing. In addition, I actively contributed to the open-source <strong>Snipe-IT</strong> project by submitting improvements and fixes through pull requests (<a class='text-blue-500 underline' href='https://github.com/grokability/snipe-it/pull/18257' target='_blank' rel='noopener noreferrer'>#18257</a>, <a class='text-blue-500 underline' href='https://github.com/grokability/snipe-it/pull/18256' target='_blank' rel='noopener noreferrer'>#18256</a>, and <a class='text-blue-500 underline' href='https://github.com/grokability/snipe-it/pull/18248' target='_blank' rel='noopener noreferrer'>#18248</a>)."
+        title: "Deployment automation",
+        description: "I built <strong>Docker</strong> images for Laravel, NGINX, and MinIO and used <strong>Docker Compose</strong> to run them. I wrote a <strong>Jenkins</strong> pipeline and <strong>Bash</strong> scripts to build, test, and version images, push them to <strong>Harbor</strong>, and deploy to staging and production Linux servers."
       },
       { 
-        title: "Devops Automation Engineering",
-        description: "I applied a deployment pipeline by building and managing <strong>Docker</strong> and <strong>Docker Compose</strong> environments, creating production-ready images for <strong>NGINX</strong> (Webserver and Reverse Proxy), <strong>MinIO</strong> (S3 Object Storage) and <strong>Laravel</strong> (PHP FPM). I utilized <strong>Harbor</strong> as the private registry for image versioning and reuse. To eliminate manual deployment steps, I developed a <strong>Jenkins</strong> continuous deployment pipeline and <strong>Bash</strong> scripts that automates building, testing, versioning, pushing images, and deploying updates directly to both staging and production <strong>Linux</strong> servers via <strong>SSH</strong>, which improves deployment reliability and developer efficiency."
+        title: "Open-source contributions",
+        description: "I submitted fixes and improvements to the upstream <strong>Snipe-IT</strong> project in pull requests <a class='underline' href='https://github.com/grokability/snipe-it/pull/18257' target='_blank' rel='noopener noreferrer'>#18257</a>, <a class='underline' href='https://github.com/grokability/snipe-it/pull/18256' target='_blank' rel='noopener noreferrer'>#18256</a>, and <a class='underline' href='https://github.com/grokability/snipe-it/pull/18248' target='_blank' rel='noopener noreferrer'>#18248</a>."
       },
     ],
     gallery: ["/works/gallery/asset-management/intro-to-smartops.png", "/works/gallery/asset-management/opening.mp4", "/works/gallery/asset-management/farhan-pra.mp4"],
@@ -59,18 +63,19 @@ export const WORKS: Work[] = [
     cover: "/works/gleam-wheels-web-app.webp",
     scope: "Web App",
     year: 2024,
+    summary: "Led a team prototype for car-wash bookings and built the booking flow with React and Laravel.",
     period: "Nov - Dec",
     tags: ["Laravel", "PHP", "HTML", "React", "TypeScript", "Tailwind CSS", "MySQL"],
     role: ["Team lead", "Fullstack Developer"],
-    description: "This project was developed for my Entrepreneurship lecture, where my team created Gleam Wheels, a web application designed to simplify daily vehicle-cleaning needs. The platform enables users to search and filter nearby car washes, check queues, make bookings, and access essential service information, all within a streamlined and user-friendly interface.",
+    description: "My team built Gleam Wheels for an entrepreneurship course. The prototype lets users find nearby car washes, check queues, and book a service. I led the team and built the booking flow from interface to database.",
     contributions: [ 
       { 
-        title: "Team Leading",
-        description: "I coordinated the team throughout the project, from concept development to prototype delivery. This included benchmarking competitors, preparing the pitch deck, managing audience engagement activities, and guiding the team through iterative improvements to increase product value."
+        title: "Team leadership",
+        description: "I coordinated the team from concept to prototype, compared competing services, and prepared the pitch deck."
       },
       { 
-        title: "Fullstack Developing",
-        description: "I implemented the core functionality of the web app using <strong>HTML</strong> with <strong>React.js</strong> (<strong>TypeScript</strong>) & <strong>TailwindCSS</strong> library for the front-end and <strong>Laravel</strong> (<strong>PHP</strong>) for the back-end. I developed both the user interface and the business logic layer for booking core feature, then integrating them with a <strong>MySQL</strong> database."
+        title: "Booking flow",
+        description: "I implemented the booking interface with <strong>React</strong> and <strong>TypeScript</strong>, wrote the booking logic in <strong>Laravel</strong>, and connected it to <strong>MySQL</strong>."
       },
     ],
     gallery: ["/works/gallery/gleam-wheels/1.png", "/works/gallery/gleam-wheels/2.png", "/works/gallery/gleam-wheels/3.png", "/works/gallery/gleam-wheels/4.png"],

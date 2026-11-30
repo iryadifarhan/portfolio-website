@@ -1,31 +1,23 @@
 import "./globals.css";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import type { Metadata } from "next";
+import { PERSONAL_DATA } from "./data/bio";
+import { SITE_URL } from "./data/site";
 
 import Navbar from "./ui/Navbar";
 import Footer from "./ui/Footer";
-import PageIn from "./ui/PageIn";
 import ScrollToTop from "./ui/ScrollToTop";
-import AssetLoadGate from "./ui/AssetLoadGate";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://iryadifarhan.vercel.app";
-
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
-  name: "Farhan Amanullah Iryadi",
+  name: PERSONAL_DATA.name,
   alternateName: [
     "Iryadifarhan",
     "iryadifarhan",
@@ -33,16 +25,16 @@ const jsonLd = {
     "iryadi",
     "Farhan Iryadi",
   ],
-  url: siteUrl,
+  url: SITE_URL.href,
   sameAs: [
     "https://github.com/iryadifarhan",
     "https://www.linkedin.com/in/iryadifarhan",
   ],
-  jobTitle: "Software Engineer",
+  jobTitle: "Full Stack Developer",
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: SITE_URL,
   title: "iryadifarhan | Farhan Amanullah Iryadi",
   description:
     "Portfolio Website of Farhan Amanullah Iryadi (iryadifarhan).",
@@ -62,21 +54,6 @@ export const metadata: Metadata = {
   authors: [{ name: "Farhan Amanullah Iryadi" }],
   creator: "Farhan Amanullah Iryadi",
   applicationName: "Farhan Amanullah Iryadi Portfolio Website",
-  alternates: { canonical: "/" },
-  openGraph: {
-    title: "iryadifarhan | Farhan Amanullah Iryadi",
-    description:
-      "Portfolio Website of Farhan Amanullah Iryadi (iryadifarhan).",
-    url: "/",
-    siteName: "Farhan Amanullah Iryadi",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "iryadifarhan | Farhan Amanullah Iryadi",
-    description:
-      "Portfolio Website of Farhan Amanullah Iryadi (iryadifarhan).",
-  },
   robots: {
     index: true,
     follow: true,
@@ -103,19 +80,14 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable}`}
-      >
+      <body className={geistSans.variable}>
         <ThemeProvider attribute="class" enableSystem defaultTheme="system">
-          <AssetLoadGate>
-            <main className="select-none font-sans flex flex-col items-center justify-items-center min-h-screen py-5 md:p-20 md:py-7">
-              <Navbar />
-                <PageIn>{children}</PageIn>
-              <Footer />
-            </main>
-
-            <ScrollToTop />
-          </AssetLoadGate>
+          <div className="flex min-h-screen flex-col items-center py-5 font-sans md:p-20 md:py-7">
+            <Navbar />
+            <main className="w-full max-w-[1024px]">{children}</main>
+            <Footer />
+          </div>
+          <ScrollToTop />
         </ThemeProvider>
       </body>
     </html>

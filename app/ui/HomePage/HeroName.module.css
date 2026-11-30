@@ -1,0 +1,30 @@
+@keyframes letter-flip {
+  from { transform: rotateX(0deg); }
+  to { transform: rotateX(360deg); }
+}
+
+@keyframes letter-shade {
+  0%, 38%, 100% { color: var(--foreground); }
+  14%, 20% { color: var(--name-accent); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .word {
+    display: inline-block;
+    white-space: nowrap;
+    perspective: 22rem;
+  }
+
+  .letter {
+    --flip-duration: 420ms;
+    --name-accent: #4a36cc;
+    display: inline-block;
+    animation:
+      letter-flip var(--flip-duration) cubic-bezier(0.4, 0, 0.2, 1),
+      letter-shade 7s ease-in-out infinite;
+  }
+
+  :global(.dark) .letter {
+    --name-accent: #a28cff;
+  }
+}

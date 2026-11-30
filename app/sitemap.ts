@@ -1,15 +1,8 @@
 import type { MetadataRoute } from "next";
+import { SITE_URL } from "./data/site";
+import { WORKS } from "./data/works";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const siteUrl =
-    process.env.NEXT_PUBLIC_SITE_URL ?? "https://iryadifarhan.vercel.app";
-
-  const routes = ["", "/about", "/work", "/contact"];
-
-  return routes.map((path) => ({
-    url: `${siteUrl}${path}`,
-    lastModified: new Date(),
-    changeFrequency: "monthly",
-    priority: path === "" ? 1 : 0.7,
-  }));
+  const routes = ["/", "/about", "/work", "/contact", ...WORKS.map((work) => `/work/${work.slug}`)];
+  return routes.map((path) => ({ url: new URL(path, SITE_URL).href }));
 }

@@ -1,70 +1,56 @@
-import Link from "next/link";
-import { ClipboardCheckIcon, Mail } from "lucide-react";
-import { LinkFormat } from "../../data/links";
+"use client";
+
+import { ClipboardCheck, Mail } from "lucide-react";
 import { useState } from "react";
+import { LINKS } from "../../data/links";
 
-export default function SocialLinks({email, links} : {email : string, links : LinkFormat[]}) {
-    const [copied, setCopied] = useState(false);
+export default function SocialLinks({ email }: { email: string }) {
+  const [copyStatus, setCopyStatus] = useState("");
 
-    const handleCopy = async () => {
-      try {
-        setCopied(true);
-        await navigator.clipboard.writeText(email);
-        setTimeout(() => setCopied(false), 2000);
-      } catch (err) {
-        console.error("Failed to copy email:", err);
-      }
-    };
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(email);
+      setCopyStatus("Copied");
+    } catch {
+      setCopyStatus("Couldn’t copy automatically. Select the address to copy it.");
+    }
+  };
 
-    return(
-        <aside className="space-y-8 md:w-64 lg:w-72">
-          <div>
-          <h2 className="text-lg font-medium text-foreground/80">Mail</h2>
-
-          <div className="mt-3 flex items-center gap-2">
-            <a
-              href={`mailto:${email}`}
-              className="inline-flex items-center gap-2 text-base hover:underline"
-            >
-              <Mail className="h-4 w-4" aria-hidden />
-              {email}
-            </a>
-
-            <div className="relative h-[24px]">
-              <button
-                type="button"
-                onClick={handleCopy}
-                className="cursor-pointer inline-flex items-center justify-center rounded-md border border-border p-1 text-xs text-foreground/80 hover:bg-foreground/5 active:scale-85 transition"
-                aria-label="Copy email to clipboard"
-              >
-                <ClipboardCheckIcon className="h-4 w-4" aria-hidden />
-              </button>
-              {copied && (
-                <span className="absolute bg-foreground text-xs rounded-md p-1 text-white dark:text-black w-20 text-center -left-8 bottom-8">
-                  Copied to clipboard!
-                </span>
-              )}
-            </div>
-          </div>
+  return (
+    <aside className="min-w-0 space-y-6">
+      <section>
+        <h2 className="text-lg font-medium text-foreground/80">Mail</h2>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <a href={`mailto:${email}`} className="inline-flex min-w-0 items-center gap-2 underline-offset-4 hover:underline">
+            <Mail className="size-4 shrink-0" aria-hidden="true" />
+            <span className="break-all">{email}</span>
+          </a>
+          <button
+            type="button"
+            onClick={handleCopy}
+            aria-label="Copy email address"
+            title="Copy email address"
+            className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-md border border-foreground/30 hover:bg-foreground/5"
+          >
+            <ClipboardCheck className="size-4" aria-hidden="true" />
+          </button>
         </div>
+        <p role="status" className="mt-1 min-h-5 text-sm text-foreground/75">{copyStatus}</p>
+      </section>
 
-          <div>
-            <h2 className="text-lg font-medium text-foreground/80">Socials</h2>
-            <ul className="mt-3 space-y-3">
-              {links.map(({ label, href, icon: Icon }) => (
-                <li key={label}>
-                  <Link
-                    href={href}
-                    target="_blank"
-                    className="inline-flex items-center gap-2 hover:underline"
-                  >
-                    <Icon className="h-4 w-4" aria-hidden />
-                    {label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </aside>
-    )
+      <section>
+        <h2 className="text-lg font-medium text-foreground/80">Socials</h2>
+        <ul className="mt-3 space-y-1">
+          {LINKS.map(({ label, href, icon: Icon }) => (
+            <li key={label}>
+              <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 underline-offset-4 hover:underline">
+                <Icon className="size-4" aria-hidden="true" />
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </aside>
+  );
 }

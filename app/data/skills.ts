@@ -37,6 +37,8 @@ export const SKILLS: Skill[] = [
   { name: "MinIO",      src: "/tech/minio.svg",      cat: "devops" },
   { name: "Harbor",      src: "/tech/harbor.webp",      cat: "devops" },
   { name: "Jenkins",      src: "/tech/jenkins.svg",   darkSrc: "/tech/jenkins-dark.svg",      cat: "devops" },
+  { name: "Cloudflare",      src: "/tech/cloudflare-light.svg",   darkSrc: "/tech/cloudflare-dark.svg",      cat: "devops" },
+  { name: "PfSense",      src: "/tech/PfSense.svg",     cat: "devops" },
   
   // Logo
   { name: "GitLab",     src: "/tech/gitlab-logo.svg",     cat: "" },

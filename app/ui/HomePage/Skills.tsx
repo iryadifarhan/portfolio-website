@@ -1,71 +1,126 @@
+"use client";
+
 import { useTheme } from "next-themes";
+import { animate } from "motion/mini";
 import Image from "next/image";
-import { useMemo, useState, useCallback, useRef, useEffect } from "react";
+import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { SKILLS, TABS, type Category } from "../../data/skills";
-import {
-  motion,
-  AnimatePresence,
-  LayoutGroup,
-} from "framer-motion";
+import styles from "./Skills.module.css";
+
+const tabColumns = `repeat(${TABS.length}, minmax(0, 1fr))`;
+const cardGridClass = "grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4 lg:gap-8";
+const exitDurationMs = 180;
+const enterPauseMs = 110;
+const cardStaggerMs = 45;
 
 export default function Skills() {
-  const [tab, setTab] = useState<Category>("languages");
+  const [selection, setSelection] = useState<{ tab: Category; previousTab: Category | null; animateEntrance: boolean }>({
+    tab: "languages",
+    previousTab: null,
+    animateEntrance: false,
+  });
+  const { tab, previousTab, animateEntrance } = selection;
   const [activeSkill, setActiveSkill] = useState<string | null>(null);
-  const filtered = useMemo(() => SKILLS.filter((s) => s.cat === tab), [tab]);
+  const selectedIndex = TABS.findIndex((item) => item.key === tab);
   const { resolvedTheme } = useTheme();
 
-  // Arrow-key navigation for the tablist
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const moveFocus = useCallback(
-    (dir: 1 | -1) => {
-      const idx = TABS.findIndex((t) => t.key === tab);
-      const next = (idx + dir + TABS.length) % TABS.length;
-      tabRefs.current[next]?.focus();
-      setTab(TABS[next].key);
-    },
-    [tab]
-  );
+  const outgoingPanel = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === "ArrowRight") {
-        e.preventDefault();
-        moveFocus(1);
+  useLayoutEffect(() => {
+    if (!outgoingPanel.current) return;
+
+    const exit = animate(
+      outgoingPanel.current,
+      { opacity: [1, 0], transform: ["translateY(0px)", "translateY(-6px)"] },
+      { duration: exitDurationMs / 1000, ease: "easeInOut" },
+    );
+    let cancelled = false;
+
+    void exit.then(() => {
+      if (!cancelled) {
+        setSelection((current) => (
+          current.previousTab === previousTab ? { ...current, previousTab: null } : current
+        ));
       }
-      if (e.key === "ArrowLeft") {
-        e.preventDefault();
-        moveFocus(-1);
-      }
+    });
+
+    return () => {
+      cancelled = true;
+      exit.cancel();
     };
-    document.addEventListener("keydown", handler);
-    return () => document.removeEventListener("keydown", handler);
-  }, [moveFocus]);
+  }, [previousTab]);
 
-  // Animation variants
-  const gridVariants = {
-        hidden: { opacity: 0 },
-        show: {
-          opacity: 1,
-          transition: { staggerChildren: 0.045, delayChildren: 0.02 },
-        },
-        exit: { opacity: 0 },
-      };
+  const selectTab = (next: Category) => {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const cardVariants = {
-        hidden: { opacity: 0, y: 10, scale: 0.98 },
-        show: {
-          opacity: 1,
-          y: 0,
-          scale: 1,
-          transition: { stiffness: 420, damping: 28 },
-        },
-        exit: {
-          opacity: 0,
-          y: -6,
-          scale: 0.98,
-          transition: { duration: 0.15 },
-        },
-      };
+    setSelection((current) => {
+      if (current.tab === next) return current;
+
+      const outgoingTab = current.previousTab ?? current.tab;
+      const animateEntrance = !reduceMotion && next !== outgoingTab;
+
+      return { tab: next, previousTab: animateEntrance ? outgoingTab : null, animateEntrance };
+    });
+  };
+
+  const handleTabKey = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    let next: number;
+
+    switch (event.key) {
+      case "ArrowRight":
+        next = (index + 1) % TABS.length;
+        break;
+      case "ArrowLeft":
+        next = (index - 1 + TABS.length) % TABS.length;
+        break;
+      case "Home":
+        next = 0;
+        break;
+      case "End":
+        next = TABS.length - 1;
+        break;
+      default:
+        return;
+    }
+
+    event.preventDefault();
+    selectTab(TABS[next].key);
+    tabRefs.current[next]?.focus();
+  };
+
+  const renderCards = (category: Category, entering: boolean) => SKILLS
+    .filter((skill) => skill.cat === category)
+    .map((skill, index) => (
+      <button
+        key={skill.name}
+        type="button"
+        aria-label={skill.name}
+        aria-pressed={activeSkill === skill.name}
+        className={`${styles.tile} ${entering ? styles.card : ""} group relative isolate inline-flex cursor-pointer items-center justify-center
+                   rounded-xl border border-transparent p-3 sm:p-4
+                   before:pointer-events-none before:absolute before:-inset-px before:-z-10 before:rounded-[inherit]
+                   before:border before:border-black/10 before:bg-foreground/5 before:shadow-sm dark:before:border-white/10
+                   focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/20 dark:focus-visible:ring-white/30`}
+        style={entering ? { animationDelay: `${exitDurationMs + enterPauseMs + index * cardStaggerMs}ms` } : undefined}
+        title={skill.name}
+        onClick={() => setActiveSkill((previous) => previous === skill.name ? null : skill.name)}
+      >
+        <Image
+          src={skill.darkSrc && resolvedTheme === "dark" ? skill.darkSrc : skill.src}
+          alt={skill.name}
+          width={80}
+          height={80}
+          loading="lazy"
+          className="object-contain h-20 w-20 select-none pointer-events-none
+                     motion-safe:transition-[filter,opacity] motion-safe:duration-300 ease-out
+                     grayscale contrast-75 opacity-70
+                     group-hover:grayscale-0 group-hover:opacity-100 group-hover:contrast-100
+                     group-focus-visible:grayscale-0 group-focus-visible:opacity-100 group-focus-visible:contrast-100
+                     group-aria-pressed:grayscale-0 group-aria-pressed:opacity-100 group-aria-pressed:contrast-100"
+        />
+      </button>
+    ));
 
   return (
     <section
@@ -90,114 +145,68 @@ export default function Skills() {
 
         {/* Right: filters + grid (takes remaining space) */}
         <div className="mt-8 lg:mt-0 lg:flex-1 lg:min-w-0 space-y-6">
-          {/* Tabs with sliding highlight */}
-          <LayoutGroup>
+          <div className="mx-auto w-[80vw] overflow-x-auto rounded-2xl border border-black/10 bg-foreground/5 [scrollbar-width:none] md:w-full dark:border-white/10">
             <div
               role="tablist"
               aria-label="Filter skills"
-              className="relative flex gap-2 w-[80vw] md:w-full mx-auto justify-evenly
-                         overflow-x-auto no-scrollbar rounded-2xl border border-black/10
-                         dark:border-white/10 bg-foreground/5 p-1"
+              className="relative grid min-w-60 isolate p-1"
+              style={{ gridTemplateColumns: tabColumns }}
             >
+              <div aria-hidden="true" className="pointer-events-none absolute inset-1 grid" style={{ gridTemplateColumns: tabColumns }}>
+                <span
+                  className="motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]"
+                  style={{ translate: `${selectedIndex * 100}%` }}
+                >
+                  <span className="mx-auto block size-full max-w-28 rounded-xl border border-black/10 bg-background shadow-sm dark:border-white/10" />
+                </span>
+              </div>
               {TABS.map((t, i) => {
                 const selected = tab === t.key;
                 return (
                   <button
                     key={t.key}
+                    id={`skills-tab-${t.key}`}
+                    type="button"
                     role="tab"
                     ref={(el) => {
                       tabRefs.current[i] = el;
                     }}
                     aria-selected={selected}
-                    aria-controls={`panel-${t.key}`}
-                    onClick={() => setTab(t.key)}
-                    className="cursor-pointer relative shrink-0 px-3 sm:px-4 py-1.5 rounded-xl text-sm font-medium
-                               transition hover:outline-none hover:ring-1
-                               hover:ring-black/20 dark:hover:ring-white/10
-                               "
+                    aria-controls="skills-panel"
+                    tabIndex={selected ? 0 : -1}
+                    onClick={() => selectTab(t.key)}
+                    onKeyDown={(event) => handleTabKey(event, i)}
+                    className="relative cursor-pointer rounded-xl py-1.5 text-sm font-medium whitespace-nowrap text-foreground/75
+                               hover:text-foreground focus-visible:-outline-offset-2 aria-selected:text-foreground
+                               motion-safe:transition-colors"
                   >
-                    {/* Sliding pill (shared layout) */}
-                    {selected && (
-                      <motion.span
-                        layoutId="tab-pill"
-                        className="absolute inset-0 rounded-xl bg-background shadow-sm
-                                   border border-black/10 dark:border-white/10"
-                        transition={{
-                          type: "spring",
-                          stiffness: 500,
-                          damping: 36,
-                        }}
-                        style={{ zIndex: 0 }}
-                      />
-                    )}
-                    <span className="relative z-10">
-                      {t.label}
-                    </span>
+                    {t.label}
                   </button>
                 );
               })}
             </div>
-          </LayoutGroup>
-
-          {/* Grid */}
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
+          </div>
+          <div className="relative isolate">
+            {previousTab !== null && (
+              <div
+                ref={outgoingPanel}
+                aria-hidden="true"
+                inert
+                className={`${cardGridClass} pointer-events-none absolute inset-0 content-start overflow-clip opacity-0 motion-reduce:hidden`}
+              >
+                {renderCards(previousTab, false)}
+              </div>
+            )}
+            <div
               key={tab}
-              id={`panel-${tab}`}
+              id="skills-panel"
               role="tabpanel"
-              aria-labelledby={tab}
-              variants={gridVariants}
-              initial="hidden"
-              animate="show"
-              exit="exit"
-              className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6 lg:gap-8"
+              aria-labelledby={`skills-tab-${tab}`}
+              className={`${cardGridClass} relative`}
             >
-              {filtered.map((s) => {
-                const isActive = activeSkill === s.name;
-                return (
-                  <motion.button
-                    key={s.name}
-                    type="button"
-                    aria-label={s.name}
-                    aria-pressed={isActive}
-                    variants={cardVariants}
-                    whileHover={
-                      { y: -4, scale: 1.03 }
-                    }
-                    whileTap={{ scale: 0.98 }}
-                    transition={{ type: "spring", stiffness: 420, damping: 30 }}
-                    className="cursor-pointer group relative inline-flex items-center justify-center rounded-xl
-                               bg-foreground/5 p-3 sm:p-4 border border-black/10 dark:border-white/10
-                               shadow-sm focus-visible:outline-none focus-visible:ring-2
-                               focus-visible:ring-black/20 dark:focus-visible:ring-white/30
-                               transition-transform duration-0 active:scale-95"
-                    title={s.name}
-                    style={{ willChange: "transform" }}
-                    onClick={() =>
-                      setActiveSkill((prev) => (prev === s.name ? null : s.name))
-                    }
-                  >
-                    <Image
-                      src={s.darkSrc && resolvedTheme === "dark" ? s.darkSrc : s.src}
-                      alt={s.name}
-                      width={80}
-                      height={80}
-                      loading="lazy"
-                      className="object-contain h-20 w-20 select-none pointer-events-none
-                                 transition-all duration-300 ease-out
-                                 grayscale contrast-75 opacity-70
-                                 group-hover:grayscale-0 group-hover:opacity-100 group-hover:contrast-100
-                                 group-focus-visible:grayscale-0 group-focus-visible:opacity-100 group-focus-visible:contrast-100"
-                      style={{
-                        filter: isActive ? "none" : undefined,
-                        opacity: isActive ? 1 : undefined,
-                      }}
-                    />
-                  </motion.button>
-                );
-              })}
-            </motion.div>
-          </AnimatePresence>
+              {renderCards(tab, animateEntrance)}
+            </div>
+          </div>
         </div>
       </div>
     </section>

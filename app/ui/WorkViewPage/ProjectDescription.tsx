@@ -27,7 +27,7 @@ export function ProjectDescription( {work} : {work: Work} ) {
                 {work.contributions.map((item, index) => (
                   <section key={item.title + index}>
                     <h3 className="font-semibold text-lg md:text-xl">
-                      {index + 1}. {item.title}
+                      {item.title}
                     </h3>
                     <p className="mt-2 text-foreground/80 leading-relaxed" 
                     dangerouslySetInnerHTML={{ __html: item.description }}

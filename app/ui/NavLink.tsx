@@ -1,48 +1,35 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useCallback } from "react";
+import { usePathname } from "next/navigation";
+import type { MouseEvent } from "react";
+import RouteLink from "./RouteLink";
 
-export function NavLink ({ className, text, target, onClick } : { className: string, text: string, target: string, onClick?: () => void }) 
-{
-    const pathname = usePathname();
-    const router = useRouter();
+type NavLinkProps = {
+  className: string;
+  text: string;
+  target: string;
+  onClick?: () => void;
+};
 
-    const scrollTop = useCallback(() => {
-      onClick?.();
-      requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "smooth" }));
-    }, [onClick]);
+export function NavLink({ className, text, target, onClick }: NavLinkProps) {
+  const isCurrentPage = usePathname() === target;
 
-    const handleClick: React.MouseEventHandler<HTMLAnchorElement> = (e) => {
-      if (!onClick) return;
+  const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    onClick?.();
 
-      e.preventDefault();
-      scrollTop();
+    if (isCurrentPage) {
+      event.preventDefault();
+      window.scrollTo({
+        top: 0,
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      });
+    }
+  };
 
-      // Give the close animation a brief head-start before navigating.
-      setTimeout(() => {
-        router.push(target);
-      }, 180);
-    };
-    
-    const link = pathname === target
-    ? (
-        <button
-          type="button"
-          onClick={scrollTop}
-          className={`${className} cursor-pointer`}
-        >
-          {text}
-        </button>
-      )
-    : (
-        <Link href={target} className={className} onClick={handleClick} prefetch>
-          {text}
-        </Link>
-      );
-
-    return (
-        <>{link}</>
-    );
+  return (
+    <RouteLink href={target} className={className} onClick={handleClick} aria-current={isCurrentPage ? "page" : undefined}>
+      {text}
+    </RouteLink>
+  );
 }

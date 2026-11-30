@@ -1,4 +1,4 @@
-import Link from "next/link";
+import RouteLink from "../RouteLink";
 import GallerySlider from "../GallerySlider";
 import { Work } from "../../data/works";
 import { ArrowLeftIcon } from "lucide-react";
@@ -10,7 +10,7 @@ export function ProjectHeading( {work} : {work: Work} ) {
 
     return (
         <section>
-            <Link
+            <RouteLink
             href="/work"
             className="inline-flex items-center gap-2 text-sm opacity-80 hover:opacity-100 transition
                         rounded-lg border border-black/10 dark:border-white/10 px-3 py-1.5 text-xs lg:text-sm"
@@ -18,7 +18,7 @@ export function ProjectHeading( {work} : {work: Work} ) {
             >
             <ArrowLeftIcon className="h-4 w-4" aria-hidden />
             Back to all work
-            </Link>
+            </RouteLink>
 
             {/* Title */}
             <header className="mt-4 md:mt-6">
@@ -31,7 +31,7 @@ export function ProjectHeading( {work} : {work: Work} ) {
                 <GallerySlider images={images} title={work.title} />
                 {images.length > 1 && (
                 <p className="mt-2 text-xs text-center text-foreground/60">
-                    Swipe to see more views!
+                    Swipe or use the gallery controls to browse.
                 </p>
                 )}
             </div>
