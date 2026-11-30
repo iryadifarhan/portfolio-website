@@ -8,11 +8,62 @@
 :root {
   --background: #ededed;
   --foreground: #171717;
+  scrollbar-gutter: stable;
 }
 
 :root.dark {
   --background: #171717;
   --foreground: #ededed;
+}
+
+:root[data-theme-transition] [data-theme-local-motion] {
+  transition: none;
+}
+
+:root[data-theme-transition] {
+  view-transition-name: theme-light;
+}
+
+/* Native scrollbars are painted outside the captured page. Keep their old scheme until the reveal ends. */
+:root[data-theme-transition="dark"] {
+  color-scheme: light !important;
+}
+
+:root[data-theme-transition="light"] {
+  color-scheme: dark !important;
+}
+
+:root.dark[data-theme-transition] {
+  view-transition-name: theme-dark;
+}
+
+::view-transition-group(theme-light),
+::view-transition-group(theme-dark),
+::view-transition-old(theme-light),
+::view-transition-old(theme-dark),
+::view-transition-new(theme-light),
+::view-transition-new(theme-dark) {
+  animation: none;
+}
+
+::view-transition-group(theme-dark) {
+  z-index: 1;
+  left: calc(var(--theme-reveal-x) - var(--theme-reveal-radius));
+  top: calc(var(--theme-reveal-y) - var(--theme-reveal-radius));
+  width: calc(2 * var(--theme-reveal-radius));
+  height: calc(2 * var(--theme-reveal-radius));
+  transform: none;
+  overflow: clip;
+  border-radius: 50%;
+}
+
+::view-transition-image-pair(theme-dark) {
+  inset: auto;
+  left: calc(var(--theme-reveal-radius) - var(--theme-reveal-x));
+  top: calc(var(--theme-reveal-radius) - var(--theme-reveal-y));
+  width: var(--theme-reveal-width);
+  height: var(--theme-reveal-height);
+  transform-origin: var(--theme-reveal-x) var(--theme-reveal-y);
 }
 
 @theme inline {
@@ -26,8 +77,6 @@ body {
   color: var(--foreground);
   overflow-x: clip;
 }
-
-html { scrollbar-gutter: stable both-edges; }
 
 :focus-visible {
   outline: 2px solid var(--foreground);

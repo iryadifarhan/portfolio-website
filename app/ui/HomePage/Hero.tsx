@@ -45,6 +45,7 @@ export default function Hero({ name, location, education, experiences }: HeroPro
               {...portraitProps}
               src={PERSONAL_DATA.portraits.dark}
               alt=""
+              data-theme-local-motion=""
               className={`object-cover contrast-110 ${portraitStyles.nightPortrait}`}
             />
           </div>
