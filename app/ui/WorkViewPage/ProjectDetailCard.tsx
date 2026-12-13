@@ -1,7 +1,8 @@
 import Image from "next/image";
 import { Work } from "../../data/works";
 import { Skill } from "../../data/skills";
-import { Cloud, ExternalLink, Github } from "lucide-react";
+import { Cloud, ExternalLink } from "lucide-react";
+import { Github } from "../social-icons";
 import { LinkButton } from "./LinkButton";
 
 export function ProjectDetailCard( {work, skills}: {work: Work, skills: Skill[]} ) {

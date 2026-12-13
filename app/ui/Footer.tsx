@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Github, Linkedin, Instagram } from "lucide-react";
+import { Github, Linkedin, Instagram } from "./social-icons";
 import { NavLink } from "./NavLink";
 import { PERSONAL_DATA } from "../data/bio";
 

@@ -1,4 +1,5 @@
-import { Github, Linkedin, Instagram, LucideProps } from "lucide-react";
+import { LucideProps } from "lucide-react";
+import { Github, Linkedin, Instagram } from "../ui/social-icons";
 import { ForwardRefExoticComponent, RefAttributes } from "react";
 
 export type LinkFormat = {
